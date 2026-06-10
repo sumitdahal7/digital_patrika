@@ -38,6 +38,7 @@ function rssProxyPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: '/digital_patrika/',
   plugins: [react(), rssProxyPlugin()],
   resolve: {
     alias: {
