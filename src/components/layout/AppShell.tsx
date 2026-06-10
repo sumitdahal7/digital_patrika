@@ -20,7 +20,7 @@ export function AppShell({ children }: AppShellProps) {
   const mobileTrigger = (
     <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden">
+        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full lg:hidden">
           <Menu className="h-4 w-4" />
           <span className="sr-only">Toggle sidebar</span>
         </Button>
@@ -33,18 +33,20 @@ export function AppShell({ children }: AppShellProps) {
   )
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen bg-background">
       <Header sidebarTrigger={mobileTrigger} />
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Desktop sidebar */}
-        <aside className="hidden lg:flex w-56 xl:w-64 shrink-0 border-r flex-col">
-          <SidebarContent />
+      <div className="flex">
+        {/* Desktop sidebar — sticky below header */}
+        <aside className="hidden lg:block w-56 xl:w-64 shrink-0">
+          <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border/50">
+            <SidebarContent />
+          </div>
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 overflow-auto">
-          <div className="container max-w-6xl mx-auto py-6 px-4">
+        <main className="flex-1 min-w-0">
+          <div className="max-w-5xl mx-auto py-6 px-4 lg:px-6">
             {children}
           </div>
         </main>

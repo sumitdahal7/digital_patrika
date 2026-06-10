@@ -57,6 +57,41 @@ function toText(value: unknown): string {
   return ''
 }
 
+function detectCategory(title: string, description: string): import('@/types/news').Category {
+  // \b only works for ASCII chars; Devanagari is \W so use plain substring regex for Nepali
+  const text = `${title} ${description}`.toLowerCase()
+
+  const en = (re: RegExp) => re.test(text)
+  const ne = (...words: string[]) => words.some((w) => text.includes(w))
+
+  if (
+    en(/\b(sports?|cricket|football|soccer|tennis|ipl|cwc|athletics|tournament|match|goal|wicket)\b/) ||
+    ne('खेल', 'क्रिकेट', 'फुटबल', 'टेनिस', 'ब्याडमिन्टन', 'खेलाडी', 'स्वर्ण', 'रजत')
+  ) return 'sports'
+
+  if (
+    en(/\b(tech|technology|software|app|digital|cyber|internet|ai|smartphone|computer|startup|innovation)\b/) ||
+    ne('प्रविधि', 'डिजिटल', 'एआई', 'सफ्टवेयर', 'इन्टरनेट', 'कम्प्युटर', 'साइबर')
+  ) return 'tech'
+
+  if (
+    en(/\b(business|economy|market|trade|stock|finance|investment|bank|gdp|inflation|economic|budget|revenue)\b/) ||
+    ne('कारोबार', 'अर्थतन्त्र', 'बजार', 'शेयर', 'बैंक', 'लगानी', 'बीमा', 'व्यापार', 'आर्थिक', 'बजेट', 'निर्यात', 'आयात', 'राजस्व')
+  ) return 'business'
+
+  if (
+    en(/\b(politics|political|election|vote|parliament|minister|government|party|policy|president|congress|coalition)\b/) ||
+    ne('राजनीति', 'सरकार', 'चुनाव', 'संसद', 'मन्त्री', 'प्रधानमन्त्री', 'राष्ट्रपति', 'दल', 'निर्वाचन', 'संविधान', 'प्रतिनिधिसभा', 'नेता', 'प्रमुख')
+  ) return 'politics'
+
+  if (
+    en(/\b(world|international|global|foreign|usa|india|china|russia|ukraine|nato)\b/) ||
+    ne('विश्व', 'अन्तर्राष्ट्रिय', 'भारत', 'चीन', 'अमेरिका', 'रुस', 'विदेश', 'युक्रेन', 'पाकिस्तान')
+  ) return 'world'
+
+  return 'general'
+}
+
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
 }
@@ -113,7 +148,7 @@ export async function fetchFeed(source: NewsSource): Promise<NewsItem[]> {
       imageUrl: extractImageUrl(item),
       publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
       source,
-      category: source.category,
+      category: detectCategory(title, description),
     }
   })
 }

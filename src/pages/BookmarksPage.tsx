@@ -8,12 +8,14 @@ export default function BookmarksPage() {
 
   if (bookmarks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-        <Bookmark className="w-12 h-12 text-muted-foreground" />
+      <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
+        <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
+          <Bookmark className="w-7 h-7 text-muted-foreground" />
+        </div>
         <div>
-          <h3 className="text-lg font-semibold">No bookmarks yet</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Hover over a news card and click the bookmark icon to save articles.
+          <h3 className="text-xl font-bold">No saved articles</h3>
+          <p className="text-sm text-muted-foreground mt-1.5 max-w-xs">
+            Save articles to read later by clicking the bookmark icon on any card.
           </p>
         </div>
       </div>
@@ -23,10 +25,18 @@ export default function BookmarksPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">
-          Bookmarks ({bookmarks.length})
-        </h1>
-        <Button variant="outline" size="sm" onClick={() => bookmarks.forEach((b) => removeBookmark(b.id))}>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Saved Articles</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {bookmarks.length} article{bookmarks.length !== 1 ? 's' : ''} saved
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => bookmarks.forEach((b) => removeBookmark(b.id))}
+          className="rounded-full text-xs"
+        >
           Clear all
         </Button>
       </div>
