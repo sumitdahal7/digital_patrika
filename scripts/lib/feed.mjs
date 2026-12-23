@@ -1,5 +1,6 @@
-// Turns an outlet's RSS/Atom feed into the headline, short description,
-// thumbnail and link-back that the site shows. Runs in Node at build time.
+// Turns an outlet's RSS/Atom feed into the headline, short description and
+// link-back that the site shows. Outlets' photos are deliberately not collected.
+// Runs in Node at build time.
 import { createHash } from 'node:crypto'
 import { XMLParser } from 'fast-xml-parser'
 
@@ -71,23 +72,6 @@ function extractLink(link) {
     (l) => typeof l === 'object' && (!l?.['@_rel'] || l['@_rel'] === 'alternate')
   )
   return alternate?.['@_href'] ?? rawText(candidates[0])
-}
-
-function extractImage(item, pageUrl) {
-  const attr = (node) => [node].flat()[0]?.['@_url']
-  const enclosure = [item.enclosure].flat()[0]
-  const html = decodeEntities(
-    `${rawText(item['content:encoded'])} ${rawText(item.description)} ${rawText(item.content)}`
-  )
-  const found =
-    attr(item['media:content']) ??
-    attr(item['media:thumbnail']) ??
-    (rawText(item.image).trim() || undefined) ??
-    (enclosure?.['@_type']?.startsWith('image/') === false ? undefined : enclosure?.['@_url']) ??
-    html.match(/<img\b[^>]*?\ssrc=["']([^"']+)["']/i)?.[1]
-  const url = safeUrl(found, pageUrl)
-  // An http image would be blocked as mixed content on an https site.
-  return url ? url.replace(/^http:/, 'https:') : null
 }
 
 // Devanagari words take suffixes (सरकारले), so only the start of a word is
@@ -172,7 +156,6 @@ export function parseFeed(xml, source, now = new Date()) {
       title,
       description,
       link,
-      imageUrl: extractImage(item, link),
       publishedAt: publishedAt.toISOString(),
       sourceId: source.id,
       category: categorize({ title, description, tags, fallback: source.category }),

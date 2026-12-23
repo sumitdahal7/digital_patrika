@@ -4,10 +4,16 @@ import type { Category, Language } from '@/types/news'
 
 const ne = {
   categories: {
-    all: 'ताजा', politics: 'राजनीति', business: 'अर्थ', sports: 'खेलकुद',
+    all: 'गृहपृष्ठ', politics: 'राजनीति', business: 'अर्थ', sports: 'खेलकुद',
     tech: 'प्रविधि', world: 'विश्व', general: 'समाज',
   } as Record<Category, string>,
   sections: 'विधा',
+  tagline: 'नेपालका समाचार, एकै ठाउँमा',
+  latest: 'भर्खरै',
+  more: 'सबै हेर्नुहोस्',
+  moreNews: 'अन्य समाचार',
+  weekdays: ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'],
+  months: ['जनवरी', 'फेब्रुअरी', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई', 'अगस्ट', 'सेप्टेम्बर', 'अक्टोबर', 'नोभेम्बर', 'डिसेम्बर'],
   sources: 'स्रोत',
   allSources: 'सबै स्रोत',
   search: 'समाचार खोज्नुहोस्…',
@@ -42,8 +48,9 @@ const ne = {
     `${n} ${{ minute: 'मिनेट', hour: 'घण्टा', day: 'दिन' }[unit]} अघि`,
   aboutTitle: 'अनफिल्टर्ड नेपाल के हो?',
   aboutBody: [
-    'अनफिल्टर्ड नेपालले नेपाली सञ्चारमाध्यमका सार्वजनिक फिडबाट समाचारका शीर्षक, छोटो सारांश र तस्बिर एकै ठाउँमा देखाउँछ।',
+    'अनफिल्टर्ड नेपालले नेपाली सञ्चारमाध्यमका सार्वजनिक फिडबाट समाचारका शीर्षक र छोटो सारांश एकै ठाउँमा देखाउँछ।',
     'हरेक समाचारमा मूल स्रोतको नाम र लिङ्क हुन्छ। पूरा सामग्रीको अधिकार सम्बन्धित प्रकाशकमै रहन्छ, र हामी पूरा लेख प्रतिलिपि गर्दैनौं।',
+    'यहाँका चित्रहरू अनफिल्टर्ड नेपालका आफ्नै ग्राफिक हुन्, घटनाका तस्बिर होइनन्।',
     'विधा वर्गीकरण स्वचालित हो, त्यसैले कहिलेकाहीँ गलत हुन सक्छ।',
   ],
   removal: 'सुधार वा सामग्री हटाउने अनुरोधका लागि:',
@@ -51,10 +58,16 @@ const ne = {
 
 const en: typeof ne = {
   categories: {
-    all: 'Latest', politics: 'Politics', business: 'Business', sports: 'Sports',
+    all: 'Home', politics: 'Politics', business: 'Business', sports: 'Sports',
     tech: 'Technology', world: 'World', general: 'Society',
   },
   sections: 'Sections',
+  tagline: 'Nepal’s news in one place',
+  latest: 'Latest',
+  more: 'See all',
+  moreNews: 'More news',
+  weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   sources: 'Sources',
   allSources: 'All sources',
   search: 'Search news…',
@@ -88,8 +101,9 @@ const en: typeof ne = {
   ago: (n, unit) => `${n} ${unit}${n === '1' ? '' : 's'} ago`,
   aboutTitle: 'What is Unfiltered Nepal?',
   aboutBody: [
-    'Unfiltered Nepal collects headlines, short summaries and thumbnails from the public feeds of Nepali news outlets.',
+    'Unfiltered Nepal collects headlines, short summaries from the public feeds of Nepali news outlets.',
     'Every story credits and links to its original publisher. Full articles stay with the publisher; we do not copy them.',
+    'The artwork is Unfiltered Nepal’s own graphics, not photographs of the events.',
     'Sections are assigned automatically and can sometimes be wrong.',
   ],
   removal: 'For corrections or removal requests:',
@@ -116,6 +130,10 @@ export function useI18n() {
     lang,
     t,
     num: (n: number) => digits(n, lang),
+    today: () => {
+      const d = new Date()
+      return `${t.weekdays[d.getDay()]}, ${digits(d.getDate(), lang)} ${t.months[d.getMonth()]} ${digits(d.getFullYear(), lang)}`
+    },
     // Written by hand because not every browser ships Nepali Intl data.
     timeAgo: (iso: string) => {
       const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)

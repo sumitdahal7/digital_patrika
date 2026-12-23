@@ -17,7 +17,7 @@ test('cleans entities, markup and the WordPress footer', () => {
   )
   assert.equal(a.title, 'Nepal’s & more')
   assert.equal(a.description, 'Hello world…')
-  assert.equal(a.imageUrl, 'https://example.com/i.jpg')
+  assert.equal(a.imageUrl, undefined)
   assert.equal(a.publishedAt, '2026-01-09T04:15:00.000Z')
 })
 
@@ -67,13 +67,4 @@ test('merge keeps earlier stories, first-seen dates, and drops old ones', () => 
   assert.deepEqual(merged.map((m) => m.link), ['a', 'b'])
   assert.equal(merged[0].title, 'new title')
   assert.equal(merged[0].publishedAt, '2026-01-09T00:00:00.000Z')
-})
-
-test('reads a plain <image> tag as the thumbnail', () => {
-  const [a] = parseFeed(
-    rss(`<item><title>T</title><link>https://example.com/a</link>
-      <image>https://example.com/pic.jpg</image></item>`),
-    source, now
-  )
-  assert.equal(a.imageUrl, 'https://example.com/pic.jpg')
 })

@@ -1,5 +1,6 @@
 import { Bookmark } from 'lucide-react'
-import { NewsCard } from '@/components/news/NewsCard'
+import { Story } from '@/components/news/Story'
+import { STORY_GRID } from '@/components/news/StoryList'
 import { EmptyState } from '@/components/news/EmptyState'
 import { useBookmarks } from '@/hooks/useBookmarks'
 import { useI18n } from '@/i18n'
@@ -29,9 +30,9 @@ export default function BookmarksPage() {
           {t.clearAll}
         </Button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className={STORY_GRID}>
         {bookmarks.map((article) => (
-          <NewsCard key={article.link} article={article} />
+          <Story key={article.link} article={article} variant="card" />
         ))}
       </div>
     </div>

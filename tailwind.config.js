@@ -16,6 +16,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Mukta', 'system-ui', 'sans-serif'],
+        serif: ['"Noto Serif Devanagari"', 'Georgia', 'serif'],
       },
       colors: {
         brand: 'hsl(var(--brand))',

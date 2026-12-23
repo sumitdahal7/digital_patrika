@@ -11,12 +11,13 @@ const routes = {
   sports: 'खेलकुद | Unfiltered Nepal',
   tech: 'प्रविधि | Unfiltered Nepal',
   world: 'विश्व | Unfiltered Nepal',
+  general: 'समाज | Unfiltered Nepal',
   about: 'हाम्रो बारेमा | Unfiltered Nepal',
   saved: 'सुरक्षित समाचार | Unfiltered Nepal',
 }
 
 const csp =
-  "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; object-src 'none'"
+  "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; object-src 'none'"
 const template = (await readFile(new URL('index.html', dist), 'utf8')).replace(
   '<meta charset="UTF-8" />',
   `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`

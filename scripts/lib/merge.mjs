@@ -9,7 +9,12 @@ export function mergeArticles(fresh, previous, sourceIds, now = new Date()) {
   const byLink = new Map()
   // Previous first: a re-fetched story keeps its first-seen date if the feed
   // gave none, while fresh text replaces the old text.
-  for (const article of previous) byLink.set(article.link, article)
+  for (const stored of previous) {
+    const article = { ...stored }
+    // Earlier builds saved outlet photo addresses; do not carry them forward.
+    delete article.imageUrl
+    byLink.set(article.link, article)
+  }
   for (const article of fresh) {
     const old = byLink.get(article.link)
     const publishedAt =

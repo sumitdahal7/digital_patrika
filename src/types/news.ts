@@ -23,7 +23,6 @@ export interface NewsItem {
   title: string
   description: string
   link: string
-  imageUrl: string | null
   /** ISO 8601 */
   publishedAt: string
   sourceId: string
