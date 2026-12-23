@@ -6,7 +6,7 @@ on:
   # Refreshes the news. GitHub may start scheduled runs late, and pauses the
   # schedule after 60 days without repository activity.
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '13,43 * * * *'
   workflow_dispatch:
 
 permissions:
