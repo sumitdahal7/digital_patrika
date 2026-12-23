@@ -33,6 +33,17 @@ test('topics come from the headline; sensitive stories get none', () => {
   assert.equal(topicFor(story('भारतमा क्रिकेट प्रतियोगिता')), null)
 })
 
+test('a Nepali term inside another word does not match', () => {
+  assert.equal(topicFor(story('प्रधानमन्त्री कार्यालयको निर्णय')), null)
+  assert.equal(topicFor(story('धानको उत्पादन बढ्यो'))?.id, 'paddy')
+  assert.equal(topicFor(story('धान रोप्ने तयारीमा प्रहरी')), null)
+})
+
+test('pictures of named people are never used', () => {
+  const reply = { query: { pages: { a: page(1, 'File:A_Name,_Member_of_Nepal_Rastra_Bank.jpg') } } }
+  assert.deepEqual(pickCommons(reply, bank), [])
+})
+
 test('Commons results must be relevant, free, landscape photos', () => {
   const picked = pickCommons({ query: { pages: {
     ok: page(2, 'File:Nepal Rastra Bank.jpg'),
