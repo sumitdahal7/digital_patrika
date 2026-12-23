@@ -13,6 +13,8 @@ export function mergeArticles(fresh, previous, sourceIds, now = new Date()) {
     const article = { ...stored }
     // Earlier builds saved outlet photo addresses; do not carry them forward.
     delete article.imageUrl
+    // Photos are assigned afresh each run.
+    delete article.photo
     byLink.set(article.link, article)
   }
   for (const article of fresh) {

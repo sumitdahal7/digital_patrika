@@ -20,7 +20,18 @@ export interface NewsSource {
   language: Language
 }
 
+export interface Photo {
+  src: string
+  /** Page the photo comes from. */
+  page: string
+  /** Author on Commons, or the website for a web search result. */
+  credit: string
+  licence?: string
+  provider: 'commons' | 'brave'
+}
+
 export interface NewsItem {
+  photo?: Photo
   id: string
   title: string
   description: string

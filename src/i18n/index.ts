@@ -9,6 +9,7 @@ const ne = {
   } as Record<Category, string>,
   sections: 'विधा',
   latest: 'भर्खरै',
+  filePhoto: 'फाइल तस्बिर',
   more: 'सबै हेर्नुहोस्',
   moreNews: 'अन्य समाचार',
   weekdays: ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'],
@@ -49,7 +50,7 @@ const ne = {
   aboutBody: [
     'अनफिल्टर्ड नेपालले नेपाली सञ्चारमाध्यमका सार्वजनिक फिडबाट समाचारका शीर्षक र छोटो सारांश एकै ठाउँमा देखाउँछ।',
     'हरेक समाचारमा मूल स्रोतको नाम र लिङ्क हुन्छ। पूरा सामग्रीको अधिकार सम्बन्धित प्रकाशकमै रहन्छ, र हामी पूरा लेख प्रतिलिपि गर्दैनौं।',
-    'यहाँका चित्रहरू अनफिल्टर्ड नेपालका आफ्नै ग्राफिक हुन्, घटनाका तस्बिर होइनन्।',
+    'तस्बिरहरू सम्बन्धित स्थान वा संस्थाका फाइल तस्बिर हुन्, घटनाका होइनन्; स्रोत तस्बिरमुनि दिइएको छ। तस्बिर नभएका समाचारमा हाम्रै ग्राफिक राखिन्छ।',
     'विधा वर्गीकरण स्वचालित हो, त्यसैले कहिलेकाहीँ गलत हुन सक्छ।',
   ],
   removal: 'सुधार वा सामग्री हटाउने अनुरोधका लागि:',
@@ -62,6 +63,7 @@ const en: typeof ne = {
   },
   sections: 'Sections',
   latest: 'Latest',
+  filePhoto: 'File photo',
   more: 'See all',
   moreNews: 'More news',
   weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -101,7 +103,7 @@ const en: typeof ne = {
   aboutBody: [
     'Unfiltered Nepal collects headlines, short summaries from the public feeds of Nepali news outlets.',
     'Every story credits and links to its original publisher. Full articles stay with the publisher; we do not copy them.',
-    'The artwork is Unfiltered Nepal’s own graphics, not photographs of the events.',
+    'Photos are file photos of the place or institution, not of the event, with their source underneath. Stories without one carry our own graphics.',
     'Sections are assigned automatically and can sometimes be wrong.',
   ],
   removal: 'For corrections or removal requests:',

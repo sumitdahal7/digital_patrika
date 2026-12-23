@@ -10,6 +10,10 @@ interface BookmarkState {
 
 type LegacyItem = NewsItem & { source?: { id: string } }
 
+// Web search results may not be stored, so their photos are dropped.
+const keepable = (article: NewsItem): NewsItem =>
+  article.photo?.provider === 'brave' ? { ...article, photo: undefined } : article
+
 export const useBookmarks = create<BookmarkState>()(
   persist(
     (set) => ({
@@ -19,7 +23,7 @@ export const useBookmarks = create<BookmarkState>()(
         set(({ bookmarks }) => ({
           bookmarks: bookmarks.some((b) => b.link === article.link)
             ? bookmarks.filter((b) => b.link !== article.link)
-            : [article, ...bookmarks],
+            : [keepable(article), ...bookmarks],
         })),
       clearBookmarks: () => set({ bookmarks: [] }),
     }),

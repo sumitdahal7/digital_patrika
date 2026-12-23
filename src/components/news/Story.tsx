@@ -1,10 +1,11 @@
+import { useState } from 'react'
 import { ExternalLink, Bookmark, BookmarkCheck } from 'lucide-react'
 import { Cover } from './Cover'
 import { SOURCE_BY_ID } from '@/config/sources'
 import { useBookmarks } from '@/hooks/useBookmarks'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-import type { NewsItem } from '@/types/news'
+import type { NewsItem, Photo } from '@/types/news'
 
 /**
  * lead: the front-page story. card: cover on top. row: thumbnail beside text.
@@ -32,6 +33,25 @@ function SaveButton({ article }: { article: NewsItem }) {
   )
 }
 
+/** Every photo is an illustration, not a picture of the event, and says so. */
+function PhotoCredit({ photo, compact, className }: { photo: Photo; compact: boolean; className?: string }) {
+  const { t } = useI18n()
+  const text = [t.filePhoto, photo.credit, photo.licence, !compact && photo.provider === 'commons' && 'Wikimedia Commons']
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <a
+      href={photo.page}
+      target="_blank"
+      rel="noopener"
+      className={cn('relative z-10 block text-[10px] leading-tight text-muted-foreground hover:underline', className)}
+    >
+      {text}
+    </a>
+  )
+}
+
 const HEADLINE: Record<StoryVariant, string> = {
   lead: 'pt-1 text-2xl sm:text-4xl font-extrabold leading-[1.55] sm:leading-[1.55] line-clamp-4',
   card: 'text-lg font-semibold leading-normal line-clamp-3',
@@ -44,30 +64,47 @@ export function Story({ article, variant }: { article: NewsItem; variant: StoryV
   const source = SOURCE_BY_ID.get(article.sourceId)
   const name = source?.name ?? article.sourceId
   const Heading = variant === 'lead' ? 'h2' : 'h3'
+  const [failedSrc, setFailedSrc] = useState('')
+  const photo = article.photo && article.photo.src !== failedSrc ? article.photo : undefined
 
   return (
     <article
       className={cn('group relative flex gap-3', variant === 'row' ? 'flex-row-reverse' : 'flex-col')}
     >
       {variant !== 'brief' && (
-        <div
-          className={cn(
-            'relative shrink-0 overflow-hidden rounded-sm',
-            variant === 'row' ? 'h-20 w-28 sm:h-24 sm:w-32 xl:w-28' : 'aspect-video w-full'
-          )}
-        >
-          <Cover
-            article={article}
-            className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
-          />
-          {variant !== 'row' && (
-            <span
-              className="absolute bottom-0 left-0 bg-black/75 px-2.5 py-1 text-xs font-bold text-white"
-              lang={lang}
-            >
-              {t.categories[article.category]}
-            </span>
-          )}
+        <div className={cn('shrink-0', variant === 'row' && 'w-28 sm:w-32 xl:w-28')}>
+          <div
+            className={cn(
+              'relative overflow-hidden rounded-sm',
+              variant === 'row' ? 'h-20 sm:h-24' : 'aspect-video w-full'
+            )}
+          >
+            {photo ? (
+              <img
+                src={photo.src}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading={variant === 'lead' ? 'eager' : 'lazy'}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setFailedSrc(photo.src)}
+              />
+            ) : (
+              <Cover
+                article={article}
+                className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
+            {variant !== 'row' && (
+              <span
+                className="absolute bottom-0 left-0 bg-black/75 px-2.5 py-1 text-xs font-bold text-white"
+                lang={lang}
+              >
+                {t.categories[article.category]}
+              </span>
+            )}
+          </div>
+          {photo && <PhotoCredit photo={photo} compact={variant === 'row'} className="mt-1 break-words" />}
         </div>
       )}
 

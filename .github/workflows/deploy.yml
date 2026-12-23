@@ -41,6 +41,9 @@ jobs:
         run: npm run fetch
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Optional. Without it, photos come from Wikimedia Commons only.
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+          BRAVE_MAX_SEARCHES: ${{ vars.BRAVE_MAX_SEARCHES }}
 
       - name: Build
         run: npm run build
