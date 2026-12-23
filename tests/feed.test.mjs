@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseFeed, categorize, excerpt } from '../scripts/lib/feed.mjs'
+import { parseFeed, excerpt } from '../scripts/lib/feed.mjs'
+import { categorize } from '../scripts/lib/categorize.mjs'
 import { mergeArticles } from '../scripts/lib/merge.mjs'
 
 const source = { id: 's', url: 'https://example.com/feed', category: 'general' }
@@ -67,4 +68,24 @@ test('merge keeps earlier stories, first-seen dates, and drops old ones', () => 
   assert.deepEqual(merged.map((m) => m.link), ['a', 'b'])
   assert.equal(merged[0].title, 'new title')
   assert.equal(merged[0].publishedAt, '2026-01-09T00:00:00.000Z')
+})
+
+test('the outlet\'s URL and section tags outrank words in the headline', () => {
+  const run = (extra) =>
+    categorize({ title: 'सरकारको निर्णय', description: '', tags: [], fallback: 'general', ...extra })
+  assert.equal(run({ link: 'https://example.com/sports/a-story' }), 'sports')
+  assert.equal(run({ tags: ['Banner', 'समाज'] }), 'general')
+  assert.equal(run({ tags: ['इजरायल', 'Politics'] }), 'politics')
+})
+
+test('a general outlet\'s beat is not assumed, a specialist\'s is', () => {
+  const run = (fallback) => categorize({ title: 'फक्ताङ्लुङको पदयात्रा', description: '', tags: [], fallback })
+  assert.equal(run('politics'), 'general')
+  assert.equal(run('business'), 'business')
+})
+
+test('film and health stories have their own sections', () => {
+  const run = (title) => categorize({ title, description: '', tags: [], fallback: 'business' })
+  assert.equal(run('हलिउड अभिनेताको निधन'), 'entertainment')
+  assert.equal(run('चीनमा नयाँ भाइरस'), 'health')
 })

@@ -11,6 +11,8 @@ const routes = {
   sports: 'खेलकुद | Unfiltered Nepal',
   tech: 'प्रविधि | Unfiltered Nepal',
   world: 'विश्व | Unfiltered Nepal',
+  entertainment: 'मनोरञ्जन | Unfiltered Nepal',
+  health: 'स्वास्थ्य | Unfiltered Nepal',
   general: 'समाज | Unfiltered Nepal',
   about: 'हाम्रो बारेमा | Unfiltered Nepal',
   saved: 'सुरक्षित समाचार | Unfiltered Nepal',

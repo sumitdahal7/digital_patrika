@@ -3,18 +3,16 @@ import type { Category, NewsItem } from '@/types/news'
 
 // Unfiltered Nepal's own artwork: one motif per section, varied per story.
 // Deliberately abstract so it is never mistaken for a photo of the event.
-type Theme = { shades: [string, string][]; ink: string }
+// Brand kit colours: paper and ink carry the tile, red is only an accent.
+const TONES = [
+  { ground: '#171717', ink: '#F5F2EB' },
+  { ground: '#2B2926', ink: '#F5F2EB' },
+  { ground: '#E6E1D5', ink: '#171717' },
+  { ground: '#DDD8CC', ink: '#171717' },
+]
+const RED = '#C62828'
 
-const THEMES: Record<Exclude<Category, 'all'>, Theme> = {
-  politics: { shades: [['#7a0c1e', '#d31f3c'], ['#4a0d2b', '#a8234f'], ['#5c1408', '#c23b22']], ink: '#ffd9df' },
-  business: { shades: [['#05372f', '#0f8f76'], ['#0b3a1c', '#2f8f46'], ['#04313a', '#0e7f8f']], ink: '#c9fff0' },
-  sports: { shades: [['#7a3300', '#e8750c'], ['#6b2204', '#d4500f'], ['#5f4300', '#c99204']], ink: '#ffe8cc' },
-  tech: { shades: [['#141852', '#4a56d6'], ['#2a1152', '#7b45c9'], ['#0a2352', '#2f6fd0']], ink: '#d9ddff' },
-  world: { shades: [['#062a47', '#1273b5'], ['#05303d', '#12849b'], ['#101f4d', '#2c56a8']], ink: '#d2efff' },
-  general: { shades: [['#1c2a4a', '#c2566b'], ['#10343c', '#4f9a8b'], ['#2b1f47', '#8a6bb8'], ['#3b2415', '#c08a4a']], ink: '#fdf1e6' },
-}
-
-function motif(category: keyof typeof THEMES, r: (i: number, n: number) => number): ReactNode {
+function motif(category: Exclude<Category, 'all'>, r: (i: number, n: number) => number): ReactNode {
   switch (category) {
     case 'politics':
       return (
@@ -70,18 +68,33 @@ function motif(category: keyof typeof THEMES, r: (i: number, n: number) => numbe
           ))}
         </g>
       )
+    case 'entertainment':
+      return (
+        <g>
+          {Array.from({ length: 7 }, (_, i) => (
+            <rect key={i} x={30 + i * 50 + r(1, 20)} y={56} width={34} height={112} rx={3} />
+          ))}
+          {Array.from({ length: 16 }, (_, i) => (
+            <rect key={`h${i}`} x={8 + i * 25} y={28} width={11} height={14} />
+          ))}
+        </g>
+      )
+    case 'health':
+      return (
+        <path
+          d={`M0 130 H${90 + r(0, 80)} l18 -60 l30 116 l26 -84 l14 28 H400`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={9}
+          strokeLinejoin="round"
+        />
+      )
     default:
       return (
         <g>
-          {[0, 1, 2].map((layer) => {
-            const base = 120 + layer * 34
-            const points = Array.from(
-              { length: 9 },
-              (_, i) => `L${i * 50} ${base - (i % 2 ? r(i + layer, 60) : r(i + layer * 3, 20) - 20)}`
-            ).join(' ')
-            return <path key={layer} d={`M0 225 ${points} L400 225 Z`} opacity={0.5} />
-          })}
-          <circle cx={60 + r(2, 280)} cy={52} r={22} />
+          {Array.from({ length: 6 }, (_, i) => (
+            <rect key={i} x={48} y={40 + i * 28} width={150 + r(i, 150)} height={12} />
+          ))}
         </g>
       )
   }
@@ -89,13 +102,10 @@ function motif(category: keyof typeof THEMES, r: (i: number, n: number) => numbe
 
 export function Cover({ article, className }: { article: NewsItem; className?: string }) {
   const category = article.category === 'all' ? 'general' : article.category
-  const theme = THEMES[category]
   // A small deterministic "random" number taken from the story id.
   const seed = parseInt(article.id.slice(0, 8), 16) || 1
   const r = (i: number, n: number) => ((seed >>> (i % 24)) + i * 37) % n
-  const shade = seed % theme.shades.length
-  const [from, to] = theme.shades[shade]
-  const gradient = `cover-${category}-${shade}`
+  const tone = TONES[seed % TONES.length]
 
   return (
     <svg
@@ -105,17 +115,11 @@ export function Cover({ article, className }: { article: NewsItem; className?: s
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <linearGradient id={gradient} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor={from} />
-          <stop offset="1" stopColor={to} />
-        </linearGradient>
-      </defs>
-      <rect width="400" height="225" fill={`url(#${gradient})`} />
-      <circle cx={r(3, 400)} cy={r(5, 110)} r={90 + r(7, 70)} fill="#fff" opacity={0.07} />
-      <g color={theme.ink} fill="currentColor" opacity={0.3}>
+      <rect width="400" height="225" fill={tone.ground} />
+      <g color={tone.ink} fill="currentColor" opacity={0.22}>
         {motif(category, r)}
       </g>
+      <rect x={24} y={0} width={56} height={8} fill={RED} />
     </svg>
   )
 }

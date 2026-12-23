@@ -5,10 +5,9 @@ import type { Category, Language } from '@/types/news'
 const ne = {
   categories: {
     all: 'गृहपृष्ठ', politics: 'राजनीति', business: 'अर्थ', sports: 'खेलकुद',
-    tech: 'प्रविधि', world: 'विश्व', general: 'समाज',
+    tech: 'प्रविधि', world: 'विश्व', entertainment: 'मनोरञ्जन', health: 'स्वास्थ्य', general: 'समाज',
   } as Record<Category, string>,
   sections: 'विधा',
-  tagline: 'नेपालका समाचार, एकै ठाउँमा',
   latest: 'भर्खरै',
   more: 'सबै हेर्नुहोस्',
   moreNews: 'अन्य समाचार',
@@ -59,10 +58,9 @@ const ne = {
 const en: typeof ne = {
   categories: {
     all: 'Home', politics: 'Politics', business: 'Business', sports: 'Sports',
-    tech: 'Technology', world: 'World', general: 'Society',
+    tech: 'Technology', world: 'World', entertainment: 'Entertainment', health: 'Health', general: 'Society',
   },
   sections: 'Sections',
-  tagline: 'Nepal’s news in one place',
   latest: 'Latest',
   more: 'See all',
   moreNews: 'More news',

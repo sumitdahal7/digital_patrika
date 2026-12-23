@@ -38,14 +38,10 @@ export function Header() {
   )
 
   return (
-    <header className="bg-[#0d0f14] text-white">
+    <header className="bg-[#171717] text-white">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:py-4">
-        <div>
-          <Brand />
-          <p className="mt-1 hidden text-xs text-white/65 sm:block">
-            {today()} · {t.tagline}
-          </p>
-        </div>
+        <Brand />
+        <p className="ml-4 hidden border-l border-white/20 pl-4 text-xs text-white/65 lg:block">{today()}</p>
         {searchBox('ml-auto hidden w-72 md:block')}
         <div className="ml-auto flex items-center md:ml-0">
           <button type="button" className={`${ICON} text-sm font-bold`} onClick={toggleLanguage}>

@@ -3,6 +3,7 @@
 // Runs in Node at build time.
 import { createHash } from 'node:crypto'
 import { XMLParser } from 'fast-xml-parser'
+import { categorize } from './categorize.mjs'
 
 const EXCERPT_LENGTH = 220
 
@@ -74,58 +75,6 @@ function extractLink(link) {
   return alternate?.['@_href'] ?? rawText(candidates[0])
 }
 
-// Devanagari words take suffixes (सरकारले), so only the start of a word is
-// anchored. This stops short stems matching mid-word.
-const nepali = (words) => new RegExp(`(?<![\\u0900-\\u0963])(${words})`, 'g')
-
-const KEYWORDS = {
-  sports: [
-    /\b(sports?|cricket|football|soccer|tennis|ipl|athletics|tournament|wickets?|olympics?)\b/g,
-    nepali('खेलकुद|खेलाडी|क्रिकेट|फुटबल|टेनिस|भलिबल|ब्याडमिन्टन|विश्वकप|स्वर्ण पदक'),
-  ],
-  tech: [
-    /\b(tech|technology|software|apps?|digital|cyber|internet|ai|smartphones?|computers?|startups?)\b/g,
-    nepali('प्रविधि|डिजिटल|एआई|सफ्टवेयर|इन्टरनेट|कम्प्युटर|साइबर|स्मार्टफोन'),
-  ],
-  business: [
-    /\b(business|economy|economic|markets?|trade|stocks?|finance|investment|banks?|gdp|inflation|budget|revenue)\b/g,
-    nepali('कारोबार|अर्थतन्त्र|बजार|सेयर|शेयर|बैंक|लगानी|बीमा|व्यापार|आर्थिक|बजेट|निर्यात|आयात|राजस्व'),
-  ],
-  politics: [
-    /\b(politics|political|elections?|votes?|parliament|minister|government|party|president|coalition)\b/g,
-    nepali('राजनीति|सरकार|चुनाव|संसद|मन्त्री|प्रधानमन्त्री|राष्ट्रपति|निर्वाचन|संविधान|प्रतिनिधिसभा|एमाले|कांग्रेस|माओवादी'),
-  ],
-  world: [
-    /\b(world|international|global|foreign|usa|india|china|russia|ukraine|nato|gaza|israel)\b/g,
-    nepali('विश्व(?!कप|विद्यालय)|अन्तर्राष्ट्रिय|भारत|चीन|अमेरिका|रुस|युक्रेन|पाकिस्तान|इजरायल|इरान'),
-  ],
-}
-
-const count = (text, patterns) =>
-  patterns.reduce((n, re) => n + (text.match(re)?.length ?? 0), 0)
-
-function bestCategory(text) {
-  let best = null
-  let score = 0
-  for (const [category, patterns] of Object.entries(KEYWORDS)) {
-    const n = count(text, patterns)
-    if (n > score) [best, score] = [category, n]
-  }
-  return { best, score }
-}
-
-/** The outlet's own tags win, then the headline, then its beat, then the description. */
-export function categorize({ title, description, tags, fallback }) {
-  const lower = (s) => s.toLowerCase()
-  const fromTags = bestCategory(lower(tags.join(' | '))).best
-  if (fromTags) return fromTags
-  const fromTitle = bestCategory(lower(title)).best
-  if (fromTitle) return fromTitle
-  if (fallback !== 'general') return fallback
-  const fromDescription = bestCategory(lower(description))
-  return fromDescription.score >= 2 ? fromDescription.best : 'general'
-}
-
 export function parseFeed(xml, source, now = new Date()) {
   const parsed = parser.parse(xml)
   const items =
@@ -158,7 +107,7 @@ export function parseFeed(xml, source, now = new Date()) {
       link,
       publishedAt: publishedAt.toISOString(),
       sourceId: source.id,
-      category: categorize({ title, description, tags, fallback: source.category }),
+      category: categorize({ title, description, tags, link, fallback: source.category }),
     }]
   })
 }

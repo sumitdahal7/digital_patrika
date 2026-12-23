@@ -19,7 +19,7 @@
     "id": "himalkhabar",
     "name": "Himal Khabar",
     "url": "https://himalkhabar.com/feed",
-    "category": "politics",
+    "category": "general",
     "color": "#0f766e",
     "language": "ne"
   },
@@ -75,7 +75,7 @@
     "id": "swasthyakhabar",
     "name": "Swasthya Khabar",
     "url": "https://swasthyakhabar.com/feed",
-    "category": "general",
+    "category": "health",
     "color": "#2b6cb0",
     "language": "ne"
   },

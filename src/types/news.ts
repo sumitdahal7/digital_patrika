@@ -5,6 +5,8 @@ export type Category =
   | 'sports'
   | 'tech'
   | 'world'
+  | 'entertainment'
+  | 'health'
   | 'general'
 
 export type Language = 'ne' | 'en'

@@ -1,7 +1,7 @@
 import { SOURCE_BY_ID } from '@/config/sources'
 import type { Category, Language, NewsItem } from '@/types/news'
 
-export const BLOCKS: Category[] = ['politics', 'business', 'sports', 'world', 'tech', 'general']
+export const BLOCKS: Category[] = ['politics', 'business', 'sports', 'world', 'tech', 'entertainment', 'health', 'general']
 
 /** Takes the newest stories, at most one per outlet, so one busy feed cannot fill the top. */
 function diverse(articles: NewsItem[], count: number): NewsItem[] {
