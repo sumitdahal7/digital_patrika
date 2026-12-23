@@ -1,12 +1,15 @@
 // Finds an illustrative photo per topic: Wikimedia Commons first, then Brave
 // image search when Commons has nothing relevant (needs BRAVE_API_KEY).
 import { cleanText, safeUrl } from './feed.mjs'
-import { topicFor } from './topics.mjs'
+import { topicFor, TOPICS } from './topics.mjs'
 
 const FREE_LICENCE = /^(cc0|cc[ -]by|public domain|pd)/i
 const NOT_A_PHOTO = /\b(map|logo|flag|diagram|chart|coat of arms|stamp|seal|locator|svg)\b/i
 // Pictures dated to the 1800s or 1900s would mislead next to today's news.
 const HISTORIC = /\b1[89]\d\ds?\b/
+// A picture of a named person must never illustrate someone else's story.
+const PERSON = /\b(member|minister|president|mp|portrait|chairman|speaker|mayor|hon)\b|माननीय|सांसद|मन्त्री/i
+const words = (text) => text.replace(/_/g, ' ')
 const POOL = 6
 
 export function pickCommons(response, topic) {
@@ -22,7 +25,7 @@ export function pickCommons(response, topic) {
       const usable =
         src && link && info.mime === 'image/jpeg' && info.width >= info.height &&
         info.width >= 800 && FREE_LICENCE.test(licence) && topic.must.test(text) &&
-        !NOT_A_PHOTO.test(page.title) && !HISTORIC.test(page.title)
+        !NOT_A_PHOTO.test(page.title) && !HISTORIC.test(page.title) && !PERSON.test(words(page.title))
       if (!usable) return []
       const author = cleanText(meta.Artist?.value ?? '').slice(0, 60) || 'Unknown author'
       return [{ src, page: link, credit: author, licence, provider: 'commons' }]
@@ -35,7 +38,7 @@ export function pickBrave(response, topic, blockedHosts) {
     .flatMap((r) => {
       const src = safeUrl(r.thumbnail?.src)
       const link = safeUrl(r.url)
-      if (!src || !link || !topic.must.test(r.title ?? '') || NOT_A_PHOTO.test(r.title ?? '')) return []
+      if (!src || !link || !topic.must.test(r.title ?? '') || NOT_A_PHOTO.test(r.title ?? '') || PERSON.test(r.title ?? '')) return []
       const host = new URL(link).hostname.replace(/^www\./, '')
       // Never show a followed outlet's own photo.
       if (blockedHosts.some((b) => host === b || host.endsWith(`.${b}`))) return []
@@ -71,6 +74,10 @@ export async function addPhotos(
   const known = new Map()
   for (const { photo } of previous) {
     if (photo?.provider !== 'commons') continue
+    // Re-check what an earlier build chose, so a tightened rule takes effect.
+    const name = words(decodeURIComponent(photo.page.split('File:')[1] ?? ''))
+    const topic = TOPICS.find((t) => t.id === photo.topic)
+    if (name && (!topic?.must.test(name) || PERSON.test(name) || HISTORIC.test(name))) continue
     if (!known.has(photo.topic)) known.set(photo.topic, new Map())
     known.get(photo.topic).set(photo.src, photo)
   }
