@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { useI18n } from '@/i18n'
 
 export default function NotFoundPage() {
+  const { t, num } = useI18n()
+
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-      <h1 className="text-6xl font-bold text-muted-foreground">404</h1>
-      <p className="text-lg text-muted-foreground">Page not found</p>
+    <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
+      <p className="text-6xl font-bold text-muted-foreground">{num(404)}</p>
+      <h1 className="text-lg">{t.notFound}</h1>
       <Button asChild>
-        <Link to="/">Go home</Link>
+        <Link to="/">{t.home}</Link>
       </Button>
     </div>
   )

@@ -1,105 +1,112 @@
-import { useState } from 'react'
-import { RefreshCw, AlertCircle } from 'lucide-react'
+import { RefreshCw, AlertCircle, Newspaper } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { FeaturedCard, NewsCard } from './NewsCard'
-import { FeaturedCardSkeleton, NewsCardSkeleton } from './NewsCardSkeleton'
+import { FrontPage } from './FrontPage'
+import { StoryList, STORY_GRID } from './StoryList'
+import { Story } from './Story'
+import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from './EmptyState'
-import { useFilteredNews } from '@/hooks/useFilteredNews'
+import { useNews } from '@/hooks/useNews'
 import { useFilterStore } from '@/store/filterStore'
+import { SOURCE_BY_ID, SOURCES } from '@/config/sources'
+import { useI18n } from '@/i18n'
+import type { Category } from '@/types/news'
 
-const PAGE_SIZE = 12
+const fold = (s: string) => s.normalize('NFC').toLowerCase()
 
-export function NewsFeed() {
-  const { articles, isLoading, isError, refetch, totalCount } = useFilteredNews()
-  const { category, source, searchQuery } = useFilterStore()
-  const [page, setPage] = useState(1)
-
-  const isFiltered =
-    category !== 'all' || source !== 'all' || searchQuery.trim() !== ''
-
-  const featured = articles[0]
-  const rest = articles.slice(1)
-  const pagedRest = rest.slice(0, page * PAGE_SIZE)
-  const hasMore = pagedRest.length < rest.length
+export function NewsFeed({ category }: { category: Category }) {
+  const { articles, generatedAt, isLoading, isError, isFetching, refetch } = useNews()
+  const { source, searchQuery, setSource, resetFilters } = useFilterStore()
+  const { t, num, timeAgo } = useI18n()
 
   if (isLoading) {
     return (
-      <div className="space-y-5">
-        <FeaturedCardSkeleton />
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <NewsCardSkeleton key={i} />
-          ))}
-        </div>
+      <div className={STORY_GRID} aria-busy="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <Skeleton key={i} className="aspect-[4/3] w-full" />
+        ))}
       </div>
     )
   }
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
-        <div className="h-14 w-14 rounded-full bg-destructive/10 flex items-center justify-center">
-          <AlertCircle className="w-7 h-7 text-destructive" />
-        </div>
-        <div>
-          <h3 className="text-lg font-semibold">Couldn't load news</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            There was a problem fetching the feeds. Check your connection.
-          </p>
-        </div>
+      <EmptyState icon={AlertCircle} title={t.loadError} hint={t.loadErrorHint}>
         <Button variant="outline" onClick={() => refetch()} className="rounded-full">
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Try again
+          <RefreshCw />
+          {t.retry}
         </Button>
-      </div>
+      </EmptyState>
     )
   }
 
-  if (articles.length === 0) {
-    return <EmptyState isFiltered={isFiltered} />
-  }
+  const query = fold(searchQuery.trim())
+  const filtered = articles.filter(
+    (a) =>
+      (category === 'all' || a.category === category) &&
+      (source === 'all' || a.sourceId === source) &&
+      (!query ||
+        fold(`${a.title} ${a.description} ${SOURCE_BY_ID.get(a.sourceId)?.name}`).includes(query))
+  )
+
+  const isHome = category === 'all' && source === 'all' && !query
+  const [first, ...others] = filtered
+  const active = new Set(articles.map((a) => a.sourceId))
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          {articles.length} article{articles.length !== 1 ? 's' : ''}
-          {isFiltered ? ' (filtered)' : ` of ${totalCount} total`}
-        </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 px-2.5 text-xs gap-1.5 rounded-full"
-          onClick={() => refetch()}
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <select
+          aria-label={t.sources}
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          className="order-1 h-9 rounded-sm border border-input bg-background px-2 text-sm"
         >
-          <RefreshCw className="h-3 w-3" />
-          Refresh
-        </Button>
-      </div>
-
-      {/* Hero / featured article */}
-      {featured && <FeaturedCard article={featured} />}
-
-      {/* Article grid */}
-      {pagedRest.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {pagedRest.map((article) => (
-            <NewsCard key={article.id} article={article} />
+          <option value="all">{t.allSources}</option>
+          {SOURCES.filter((s) => active.has(s.id)).map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
           ))}
-        </div>
-      )}
-
-      {hasMore && (
-        <div className="flex justify-center pt-2">
+        </select>
+        <h1 className={isHome ? 'sr-only' : 'border-l-4 border-brand pl-3 font-serif text-2xl font-extrabold'}>
+          {t.categories[category]}
+        </h1>
+        <div className="order-2 ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+          <span>
+            {t.count(num(filtered.length))}
+            {generatedAt && ` · ${t.updated} ${timeAgo(generatedAt)}`}
+          </span>
           <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage((p) => p + 1)}
-            className="rounded-full px-6"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-full"
+            aria-label={t.refresh}
+            title={t.refresh}
+            onClick={() => refetch()}
           >
-            Load more articles
+            <RefreshCw className={isFetching ? 'animate-spin' : undefined} />
           </Button>
         </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState icon={Newspaper} title={t.noResults} hint={t.noResultsHint}>
+          {(source !== 'all' || query) && (
+            <Button variant="outline" size="sm" onClick={resetFilters}>
+              {t.clearFilters}
+            </Button>
+          )}
+        </EmptyState>
+      ) : isHome ? (
+        <FrontPage articles={filtered} />
+      ) : (
+        <>
+          <div className="max-w-3xl">
+            <Story article={first} variant="lead" />
+          </div>
+          {/* A new key sends "load more" back to the first page when filters change. */}
+          <StoryList key={`${category}|${source}|${query}`} articles={others} />
+        </>
       )}
     </div>
   )

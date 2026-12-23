@@ -4,27 +4,42 @@ import type { NewsItem } from '@/types/news'
 
 interface BookmarkState {
   bookmarks: NewsItem[]
-  addBookmark: (article: NewsItem) => void
-  removeBookmark: (id: string) => void
-  isBookmarked: (id: string) => boolean
+  toggleBookmark: (article: NewsItem) => void
+  clearBookmarks: () => void
 }
+
+type LegacyItem = NewsItem & { source?: { id: string } }
+
+// Web search results may not be stored, so their photos are dropped.
+const keepable = (article: NewsItem): NewsItem =>
+  article.photo?.provider === 'brave' ? { ...article, photo: undefined } : article
 
 export const useBookmarks = create<BookmarkState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       bookmarks: [],
-      addBookmark: (article) =>
-        set((state) => ({
-          bookmarks: [article, ...state.bookmarks],
+      // Keyed by link, which stays stable across rebuilds.
+      toggleBookmark: (article) =>
+        set(({ bookmarks }) => ({
+          bookmarks: bookmarks.some((b) => b.link === article.link)
+            ? bookmarks.filter((b) => b.link !== article.link)
+            : [keepable(article), ...bookmarks],
         })),
-      removeBookmark: (id) =>
-        set((state) => ({
-          bookmarks: state.bookmarks.filter((b) => b.id !== id),
-        })),
-      isBookmarked: (id) => get().bookmarks.some((b) => b.id === id),
+      clearBookmarks: () => set({ bookmarks: [] }),
     }),
     {
       name: 'nepali-news-bookmarks',
+      version: 1,
+      // Version 0 stored the whole source object on each article.
+      migrate: (persisted) => {
+        const { bookmarks = [] } = persisted as { bookmarks?: LegacyItem[] }
+        return {
+          bookmarks: bookmarks.map(({ source, ...item }) => ({
+            ...item,
+            sourceId: item.sourceId ?? source?.id,
+          })),
+        } as BookmarkState
+      },
     }
   )
 )

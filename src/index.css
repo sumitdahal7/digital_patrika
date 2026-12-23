@@ -4,48 +4,50 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 42 33% 94%;
+    --foreground: 0 0% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 0 0% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 228 55% 22%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 210 20% 94%;
-    --secondary-foreground: 228 55% 22%;
-    --muted: 210 20% 94%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 20% 92%;
-    --accent-foreground: 228 55% 22%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 228 55% 22%;
-    --radius: 0.75rem;
+    --popover-foreground: 0 0% 9%;
+    --primary: 0 66% 47%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 43 27% 89%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 43 27% 89%;
+    --muted-foreground: 0 0% 36%;
+    --accent: 43 27% 89%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 66% 47%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 42 20% 83%;
+    --input: 42 20% 83%;
+    --ring: 0 66% 47%;
+    --brand: 0 66% 47%;
+    --radius: 0.25rem;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 94%;
-    --card: 222 40% 9%;
-    --card-foreground: 210 40% 94%;
-    --popover: 222 40% 9%;
-    --popover-foreground: 210 40% 94%;
-    --primary: 213 93% 67%;
-    --primary-foreground: 222 47% 6%;
-    --secondary: 222 35% 15%;
-    --secondary-foreground: 210 40% 94%;
-    --muted: 222 35% 13%;
-    --muted-foreground: 215 20% 60%;
-    --accent: 222 35% 15%;
-    --accent-foreground: 210 40% 94%;
-    --destructive: 0 63% 40%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 222 35% 17%;
-    --input: 222 35% 17%;
-    --ring: 213 93% 67%;
+    --background: 0 0% 9%;
+    --foreground: 42 33% 94%;
+    --card: 0 0% 12%;
+    --card-foreground: 42 33% 94%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 42 33% 94%;
+    --primary: 0 72% 64%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 42 33% 94%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 42 10% 68%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 42 33% 94%;
+    --destructive: 0 66% 47%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 22%;
+    --input: 0 0% 22%;
+    --ring: 0 72% 64%;
+    --brand: 0 72% 64%;
   }
 }
 
@@ -55,6 +57,13 @@
   }
   html {
     scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      scroll-behavior: auto !important;
+      transition: none !important;
+      animation: none !important;
+    }
   }
   body {
     @apply bg-background text-foreground antialiased;

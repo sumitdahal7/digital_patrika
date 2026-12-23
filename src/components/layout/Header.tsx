@@ -1,63 +1,61 @@
-import { Search, Sun, Moon, Bookmark, Newspaper } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Search, Sun, Moon, Bookmark } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Brand } from './Brand'
+import { CATEGORIES } from '@/config/sources'
 import { useDarkMode } from '@/hooks/useDarkMode'
 import { useFilterStore } from '@/store/filterStore'
+import { useI18n, useLanguage } from '@/i18n'
 
-interface HeaderProps {
-  sidebarTrigger?: React.ReactNode
-}
+const ICON = 'flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/10'
 
-export function Header({ sidebarTrigger }: HeaderProps) {
+export function Header() {
   const { isDark, toggle } = useDarkMode()
   const { searchQuery, setSearchQuery } = useFilterStore()
+  const toggleLanguage = useLanguage((s) => s.toggle)
+  const { t, lang, today } = useI18n()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  function search(query: string) {
+    setSearchQuery(query)
+    // Results only show on section pages.
+    const onFeed = CATEGORIES.some((c) => pathname === (c === 'all' ? '/' : `/${c}`))
+    if (!onFeed) navigate('/')
+  }
+
+  const searchBox = (className: string) => (
+    <div className={`relative ${className}`}>
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
+      <input
+        type="search"
+        aria-label={t.search}
+        placeholder={t.search}
+        value={searchQuery}
+        onChange={(e) => search(e.target.value)}
+        className="h-9 w-full rounded-sm border border-white/25 bg-white/10 pl-9 pr-3 text-sm text-white placeholder:text-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+      />
+    </div>
+  )
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-16 items-center gap-3 px-4">
-        {sidebarTrigger}
-
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 mr-1 select-none">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 shadow-sm shrink-0">
-            <Newspaper className="h-4 w-4 text-white" />
-          </div>
-          <div className="hidden sm:flex flex-col leading-none">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground leading-none">
-              Digital
-            </span>
-            <span className="text-[17px] font-bold tracking-tight text-foreground leading-none mt-0.5">
-              Patrika
-            </span>
-          </div>
-        </Link>
-
-        <div className="flex-1 max-w-lg mx-auto">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <Input
-              type="search"
-              placeholder="Search articles…"
-              value={searchQuery}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 rounded-full border-border/60 bg-muted/50 text-sm focus-visible:bg-background transition-colors"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-0.5">
-          <Button asChild variant="ghost" size="icon" className="h-9 w-9 rounded-full">
-            <Link to="/bookmarks">
-              <Bookmark className="h-4 w-4" />
-              <span className="sr-only">Bookmarks</span>
-            </Link>
-          </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" onClick={toggle}>
+    <header className="bg-[#171717] text-white">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:py-4">
+        <Brand />
+        <p className="ml-4 hidden border-l border-white/20 pl-4 text-xs text-white/65 lg:block">{today()}</p>
+        {searchBox('ml-auto hidden w-72 md:block')}
+        <div className="ml-auto flex items-center md:ml-0">
+          <button type="button" className={`${ICON} text-sm font-bold`} onClick={toggleLanguage}>
+            {lang === 'ne' ? <span lang="en">EN</span> : <span lang="ne">ने</span>}
+          </button>
+          <Link to="/saved" className={ICON} aria-label={t.saved} title={t.saved}>
+            <Bookmark className="h-4 w-4" />
+          </Link>
+          <button type="button" className={ICON} onClick={toggle} aria-label={t.theme} title={t.theme}>
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            <span className="sr-only">Toggle theme</span>
-          </Button>
+          </button>
         </div>
       </div>
+      {searchBox('mx-4 pb-3 md:hidden [&>svg]:top-[18px]')}
     </header>
   )
 }

@@ -20,6 +20,20 @@ export default defineConfig([
     },
   },
   {
+    files: ['scripts/**/*.mjs', 'tests/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    files: ['public/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+  {
     // shadcn/ui files export CVA variants alongside components — react-refresh
     // doesn't support mixed exports, so disable that rule for generated UI files.
     files: ['src/components/ui/**/*.{ts,tsx}'],
