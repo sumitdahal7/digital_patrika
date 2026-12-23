@@ -82,6 +82,7 @@ function extractImage(item, pageUrl) {
   const found =
     attr(item['media:content']) ??
     attr(item['media:thumbnail']) ??
+    (rawText(item.image).trim() || undefined) ??
     (enclosure?.['@_type']?.startsWith('image/') === false ? undefined : enclosure?.['@_url']) ??
     html.match(/<img\b[^>]*?\ssrc=["']([^"']+)["']/i)?.[1]
   const url = safeUrl(found, pageUrl)

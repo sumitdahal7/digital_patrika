@@ -68,3 +68,12 @@ test('merge keeps earlier stories, first-seen dates, and drops old ones', () => 
   assert.equal(merged[0].title, 'new title')
   assert.equal(merged[0].publishedAt, '2026-01-09T00:00:00.000Z')
 })
+
+test('reads a plain <image> tag as the thumbnail', () => {
+  const [a] = parseFeed(
+    rss(`<item><title>T</title><link>https://example.com/a</link>
+      <image>https://example.com/pic.jpg</image></item>`),
+    source, now
+  )
+  assert.equal(a.imageUrl, 'https://example.com/pic.jpg')
+})
