@@ -1,30 +1,21 @@
-import { Newspaper } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { useFilterStore } from '@/store/filterStore'
+import type { ComponentType, ReactNode } from 'react'
 
 interface EmptyStateProps {
-  isFiltered: boolean
+  icon: ComponentType<{ className?: string }>
+  title: string
+  hint?: string
+  children?: ReactNode
 }
 
-export function EmptyState({ isFiltered }: EmptyStateProps) {
-  const resetFilters = useFilterStore((s) => s.resetFilters)
-
+export function EmptyState({ icon: Icon, title, hint, children }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-      <Newspaper className="w-12 h-12 text-muted-foreground" />
+    <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
+      <Icon className="h-12 w-12 text-muted-foreground" />
       <div>
-        <h3 className="text-lg font-semibold">No articles found</h3>
-        <p className="text-sm text-muted-foreground mt-1">
-          {isFiltered
-            ? 'No articles match your current filters.'
-            : 'No news loaded yet. Check your connection and try again.'}
-        </p>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       </div>
-      {isFiltered && (
-        <Button variant="outline" size="sm" onClick={resetFilters}>
-          Clear filters
-        </Button>
-      )}
+      {children}
     </div>
   )
 }

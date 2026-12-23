@@ -1,192 +1,121 @@
 import { useState } from 'react'
 import { ExternalLink, Bookmark, BookmarkCheck } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { SOURCE_BY_ID } from '@/config/sources'
 import { useBookmarks } from '@/hooks/useBookmarks'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { NewsItem } from '@/types/news'
 
 interface NewsCardProps {
   article: NewsItem
+  featured?: boolean
 }
 
 function BookmarkButton({ article }: { article: NewsItem }) {
-  const { isBookmarked, addBookmark, removeBookmark } = useBookmarks()
-  const bookmarked = isBookmarked(article.id)
-
-  function handleBookmark(e: React.MouseEvent) {
-    e.preventDefault()
-    if (bookmarked) removeBookmark(article.id)
-    else addBookmark(article)
-  }
+  const bookmarked = useBookmarks((s) => s.bookmarks.some((b) => b.link === article.link))
+  const toggle = useBookmarks((s) => s.toggleBookmark)
+  const { t } = useI18n()
+  const label = bookmarked ? t.unsave : t.save
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          size="icon"
-          variant="secondary"
+    <Button
+      size="icon"
+      variant="secondary"
+      className="absolute top-2 right-2 h-9 w-9 rounded-full shadow-md"
+      aria-label={label}
+      aria-pressed={bookmarked}
+      title={label}
+      onClick={() => toggle(article)}
+    >
+      {bookmarked ? <BookmarkCheck className="text-primary" /> : <Bookmark />}
+    </Button>
+  )
+}
+
+export function NewsCard({ article, featured = false }: NewsCardProps) {
+  const [imgError, setImgError] = useState(false)
+  const { t, timeAgo } = useI18n()
+  const source = SOURCE_BY_ID.get(article.sourceId)
+  const name = source?.name ?? article.sourceId
+  const Heading = featured ? 'h2' : 'h3'
+
+  return (
+    <article
+      className={cn(
+        'group relative flex overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition-shadow hover:shadow-lg',
+        featured ? 'flex-col sm:flex-row' : 'flex-col h-full'
+      )}
+      lang={source?.language}
+    >
+      <div
+        className={cn(
+          'relative aspect-video overflow-hidden bg-muted shrink-0',
+          featured && 'sm:aspect-auto sm:w-[52%] sm:min-h-[280px]'
+        )}
+      >
+        {article.imageUrl && !imgError ? (
+          <img
+            src={article.imageUrl}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            onError={() => setImgError(true)}
+            loading={featured ? 'eager' : 'lazy'}
+            decoding="async"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <div
+            className="absolute inset-0 flex items-center justify-center text-2xl font-bold text-white"
+            style={{ backgroundColor: source?.color }}
+            aria-hidden="true"
+          >
+            {name}
+          </div>
+        )}
+      </div>
+
+      <div className={cn('flex flex-1 flex-col gap-2', featured ? 'p-5 sm:p-6' : 'p-4')}>
+        <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: source?.color }} />
+          <span className="font-semibold text-foreground">
+            {t.source}: {name}
+          </span>
+          <time dateTime={article.publishedAt}>{timeAgo(article.publishedAt)}</time>
+        </p>
+        <Heading
           className={cn(
-            'h-8 w-8 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm',
-            bookmarked && 'opacity-100'
+            'font-bold leading-snug group-hover:text-primary',
+            featured ? 'text-2xl line-clamp-4' : 'text-base line-clamp-3'
           )}
-          onClick={handleBookmark}
         >
-          {bookmarked ? (
-            <BookmarkCheck className="h-4 w-4 text-primary" />
-          ) : (
-            <Bookmark className="h-4 w-4" />
-          )}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{bookmarked ? 'Remove bookmark' : 'Save article'}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-export function FeaturedCard({ article }: NewsCardProps) {
-  const [imgError, setImgError] = useState(false)
-  const timeAgo = formatDistanceToNow(article.publishedAt, { addSuffix: true })
-
-  return (
-    <Card className="group relative overflow-hidden rounded-2xl border border-border/50 shadow-sm hover:shadow-lg transition-all duration-300">
-      <a
-        href={article.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex flex-col sm:flex-row"
-      >
-        {/* Image */}
-        <div className="relative overflow-hidden bg-muted aspect-video sm:aspect-auto sm:w-[55%] sm:min-h-[260px] shrink-0">
-          {article.imageUrl && !imgError ? (
-            <img
-              src={article.imageUrl}
-              alt={article.title}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              onError={() => setImgError(true)}
-              loading="eager"
-            />
-          ) : (
-            <div
-              className="w-full h-full flex items-center justify-center text-white text-4xl font-black"
-              style={{
-                background: `linear-gradient(135deg, ${article.source.color}99, ${article.source.color})`,
-              }}
-            >
-              <span className="opacity-30 select-none">
-                {article.source.name.slice(0, 2).toUpperCase()}
-              </span>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
-        </div>
-
-        {/* Content */}
-        <div className="flex flex-col justify-between p-5 sm:p-6 sm:flex-1">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge
-                className="text-white text-[11px] px-2 py-0.5 font-medium shadow-sm border-0"
-                style={{ backgroundColor: article.source.color }}
-              >
-                {article.source.name}
-              </Badge>
-              <span className="text-xs text-muted-foreground">{timeAgo}</span>
-            </div>
-            <h2 className="text-xl font-bold leading-snug line-clamp-3 group-hover:text-primary transition-colors">
-              {article.title}
-            </h2>
-            {article.description && (
-              <p className="text-sm text-muted-foreground line-clamp-4 leading-relaxed">
-                {article.description}
-              </p>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5 text-sm font-semibold text-primary mt-5">
-            Read full article
-            <ExternalLink className="h-3.5 w-3.5" />
-          </div>
-        </div>
-      </a>
-
-      <div className="absolute top-3 right-3">
-        <BookmarkButton article={article} />
-      </div>
-    </Card>
-  )
-}
-
-export function NewsCard({ article }: NewsCardProps) {
-  const [imgError, setImgError] = useState(false)
-  const timeAgo = formatDistanceToNow(article.publishedAt, { addSuffix: true })
-
-  return (
-    <Card className="group relative overflow-hidden rounded-2xl border border-border/50 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col h-full">
-      <a
-        href={article.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex flex-col flex-1"
-      >
-        {/* Thumbnail */}
-        <div className="relative overflow-hidden bg-muted aspect-video">
-          {article.imageUrl && !imgError ? (
-            <>
-              <img
-                src={article.imageUrl}
-                alt={article.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                onError={() => setImgError(true)}
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-            </>
-          ) : (
-            <div
-              className="w-full h-full flex items-center justify-center text-white text-3xl font-black"
-              style={{
-                background: `linear-gradient(135deg, ${article.source.color}99, ${article.source.color})`,
-              }}
-            >
-              <span className="opacity-30 select-none">
-                {article.source.name.slice(0, 2).toUpperCase()}
-              </span>
-            </div>
-          )}
-          {/* Source badge overlaid */}
-          <div className="absolute bottom-2 left-2">
-            <Badge
-              className="text-white text-[10px] px-1.5 py-0.5 font-medium shadow-sm border-0"
-              style={{ backgroundColor: `${article.source.color}e0` }}
-            >
-              {article.source.name}
-            </Badge>
-          </div>
-        </div>
-
-        <CardContent className="p-4 flex flex-col flex-1 gap-1.5">
-          <span className="text-[11px] text-muted-foreground">{timeAgo}</span>
-          <h3 className="font-semibold leading-snug line-clamp-2 text-sm group-hover:text-primary transition-colors">
+          {/* The ::after stretches the link over the whole card. */}
+          <a
+            href={article.link}
+            target="_blank"
+            rel="noopener"
+            className="after:absolute after:inset-0"
+          >
             {article.title}
-          </h3>
-          {article.description && (
-            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed flex-1">
-              {article.description}
-            </p>
-          )}
-          <div className="flex items-center gap-1 mt-auto pt-1.5 text-xs text-muted-foreground">
-            <ExternalLink className="w-3 h-3 shrink-0" />
-            <span>Read more</span>
-          </div>
-        </CardContent>
-      </a>
-
-      <div className="absolute top-2 right-2">
-        <BookmarkButton article={article} />
+          </a>
+        </Heading>
+        {article.description && (
+          <p
+            className={cn(
+              'text-sm leading-relaxed text-muted-foreground',
+              featured ? 'line-clamp-4' : 'line-clamp-3'
+            )}
+          >
+            {article.description}
+          </p>
+        )}
+        <p className="mt-auto flex items-center gap-1.5 pt-2 text-sm font-semibold text-primary">
+          {t.readAt(name)}
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+        </p>
       </div>
-    </Card>
+
+      <BookmarkButton article={article} />
+    </article>
   )
 }
