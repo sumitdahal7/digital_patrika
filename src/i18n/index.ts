@@ -52,6 +52,7 @@ const ne = {
     'हरेक समाचारमा मूल स्रोतको नाम र लिङ्क हुन्छ। पूरा सामग्रीको अधिकार सम्बन्धित प्रकाशकमै रहन्छ, र हामी पूरा लेख प्रतिलिपि गर्दैनौं।',
     'तस्बिरहरू सम्बन्धित स्थान वा संस्थाका फाइल तस्बिर हुन्, घटनाका होइनन्; स्रोत तस्बिरमुनि दिइएको छ। तस्बिर नभएका समाचारमा हाम्रै ग्राफिक राखिन्छ।',
     'विधा वर्गीकरण स्वचालित हो, त्यसैले कहिलेकाहीँ गलत हुन सक्छ।',
+    'हामी भ्रमण गन्न कुकी प्रयोग नगर्ने Cloudflare Web Analytics प्रयोग गर्छौं। तस्बिरहरू Wikimedia जस्ता अन्य सेवाबाट खुल्छन्, जसले तपाईंको IP ठेगाना देख्छन्।',
   ],
   removal: 'सुधार वा सामग्री हटाउने अनुरोधका लागि:',
 }
@@ -105,6 +106,7 @@ const en: typeof ne = {
     'Every story credits and links to its original publisher. Full articles stay with the publisher; we do not copy them.',
     'Photos are file photos of the place or institution, not of the event, with their source underneath. Stories without one carry our own graphics.',
     'Sections are assigned automatically and can sometimes be wrong.',
+    'We count visits with Cloudflare Web Analytics, which uses no cookies. Photos load from other services, such as Wikimedia, which see your IP address.',
   ],
   removal: 'For corrections or removal requests:',
 }

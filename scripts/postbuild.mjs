@@ -19,7 +19,7 @@ const routes = {
 }
 
 const csp =
-  "default-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://imgs.search.brave.com; style-src 'self' 'unsafe-inline'; base-uri 'self'; object-src 'none'"
+  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://imgs.search.brave.com; style-src 'self' 'unsafe-inline'; base-uri 'self'; object-src 'none'"
 const template = (await readFile(new URL('index.html', dist), 'utf8')).replace(
   '<meta charset="UTF-8" />',
   `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`
